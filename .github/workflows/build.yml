@@ -1,0 +1,27 @@
+name: Build VST3 (macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release -j 4
+
+      - name: Package VST3
+        run: |
+          ditto -c -k --keepParent "$HOME/Library/Audio/Plug-Ins/VST3/ARP DRIVE EQ.vst3" ARP-DRIVE-EQ-VST3.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARP-DRIVE-EQ-VST3-macOS
+          path: ARP-DRIVE-EQ-VST3.zip
